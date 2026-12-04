@@ -57,7 +57,7 @@ workflows:
       flutter: 3.29.3
       java: 17
       android_signing:
-        - nsrsvp_release
+        - smartrsvp
       groups:
         - nsrsvp_firebase_android
       vars:
@@ -138,3 +138,4 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
       - pubspec.lock
+
