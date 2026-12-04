@@ -1,0 +1,3 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nsrsvp_mobile/policy.dart';
+void main(){test('strict app origin and feature routes',(){expect(trusted(base.resolve('contacts')),isTrue);expect(trusted(Uri.parse('https://mysmartsolution.co.in.evil.test/webs/nsrsvp/contacts')),isFalse);expect(trusted(Uri.parse('http://mysmartsolution.co.in/webs/nsrsvp/contacts')),isFalse);expect(trusted(Uri.parse('https://mysmartsolution.co.in/other')),isFalse);expect(nativeAction(base.resolve('__native/contacts'),base.resolve('contacts')),'contacts');expect(nativeAction(base.resolve('__native/contacts'),base.resolve('login')),isNull);expect(nativeAction(base.resolve('__native/push'),base.resolve('notifications')),'push');});}

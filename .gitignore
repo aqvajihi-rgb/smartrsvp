@@ -1,0 +1,15 @@
+.dart_tool/
+.flutter-plugins*
+.packages
+build/
+android/
+ios/
+.metadata
+ci_logs/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+.env
+**/google-services.json
+**/GoogleService-Info.plist

@@ -1,0 +1,132 @@
+workflows:
+  android-debug:
+    name: Smart RSVP Android Debug APK
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.29.3
+      java: 17
+      vars:
+        NSRSVP_FIREBASE: 'false'
+    scripts:
+      - name: Prepare Android platform
+        script: python3 tools/prepare.py android
+      - name: Resolve Flutter packages
+        script: flutter pub get
+      - name: Analyze Dart (errors fatal)
+        script: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Flutter tests
+        script: flutter test --reporter expanded
+      - name: Build Android APK
+        script: flutter build apk --debug --no-pub --dart-define=NSRSVP_FIREBASE="$NSRSVP_FIREBASE"
+    artifacts:
+      - build/app/outputs/flutter-apk/app-debug.apk
+      - pubspec.lock
+  android-firebase-debug:
+    name: Smart RSVP Android APK with Firebase
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.29.3
+      java: 17
+      groups:
+        - nsrsvp_firebase_android
+      vars:
+        NSRSVP_FIREBASE: 'true'
+    scripts:
+      - name: Prepare Android platform
+        script: python3 tools/prepare.py android
+      - name: Resolve Flutter packages
+        script: flutter pub get
+      - name: Analyze Dart (errors fatal)
+        script: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Flutter tests
+        script: flutter test --reporter expanded
+      - name: Build Android APK
+        script: flutter build apk --debug --no-pub --dart-define=NSRSVP_FIREBASE="$NSRSVP_FIREBASE"
+    artifacts:
+      - build/app/outputs/flutter-apk/app-debug.apk
+      - pubspec.lock
+  android-release:
+    name: Smart RSVP Android Signed APK and AAB
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      flutter: 3.29.3
+      java: 17
+      android_signing:
+        - nsrsvp_release
+      vars:
+        NSRSVP_FIREBASE: 'false'
+    scripts:
+      - name: Prepare Android platform
+        script: python3 tools/prepare.py android
+      - name: Resolve and verify Flutter source
+        script: |
+          set -e
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter test
+      - name: Signed Android builds
+        script: |
+          set -e
+          flutter build apk --release --no-pub --dart-define=NSRSVP_FIREBASE="$NSRSVP_FIREBASE"
+          flutter build appbundle --release --no-pub --dart-define=NSRSVP_FIREBASE="$NSRSVP_FIREBASE"
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
+      - build/app/outputs/bundle/release/app-release.aab
+      - pubspec.lock
+  ios-unsigned:
+    name: Smart RSVP iOS unsigned compile check
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      flutter: 3.29.3
+      xcode: latest
+      cocoapods: default
+      vars:
+        NSRSVP_FIREBASE: 'false'
+    scripts:
+      - name: Prepare iOS platform
+        script: python3 tools/prepare.py ios
+      - name: Resolve and verify Flutter source
+        script: |
+          set -e
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter test
+      - name: Compile iOS without signing
+        script: flutter build ios --release --no-codesign --dart-define=NSRSVP_FIREBASE="$NSRSVP_FIREBASE"
+    artifacts:
+      - build/ios/iphoneos/*.app
+      - pubspec.lock
+  ios-release:
+    name: Smart RSVP iOS signed IPA (App Store)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      flutter: 3.29.3
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.codepic.nsrsvp_mobile
+      vars:
+        NSRSVP_FIREBASE: 'false'
+        NSRSVP_IOS_RELEASE: 'true'
+    scripts:
+      - name: Prepare iOS platform
+        script: python3 tools/prepare.py ios
+      - name: Resolve and verify Flutter source
+        script: |
+          set -e
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter test
+      - name: Apply installed signing profiles
+        script: xcode-project use-profiles
+      - name: Build signed IPA
+        script: flutter build ipa --release --export-options-plist=/Users/builder/export_options.plist --dart-define=NSRSVP_FIREBASE="$NSRSVP_FIREBASE"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - pubspec.lock
