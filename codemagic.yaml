@@ -6,8 +6,10 @@ workflows:
     environment:
       flutter: 3.29.3
       java: 17
+      groups:
+        - nsrsvp_firebase_android
       vars:
-        NSRSVP_FIREBASE: 'false'
+        NSRSVP_FIREBASE: 'true'
     scripts:
       - name: Prepare Android platform
         script: python3 tools/prepare.py android
@@ -56,8 +58,10 @@ workflows:
       java: 17
       android_signing:
         - nsrsvp_release
+      groups:
+        - nsrsvp_firebase_android
       vars:
-        NSRSVP_FIREBASE: 'false'
+        NSRSVP_FIREBASE: 'true'
     scripts:
       - name: Prepare Android platform
         script: python3 tools/prepare.py android
@@ -84,8 +88,10 @@ workflows:
       flutter: 3.29.3
       xcode: latest
       cocoapods: default
+      groups:
+        - nsrsvp_firebase_ios
       vars:
-        NSRSVP_FIREBASE: 'false'
+        NSRSVP_FIREBASE: 'true'
     scripts:
       - name: Prepare iOS platform
         script: python3 tools/prepare.py ios
@@ -111,8 +117,10 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.codepic.nsrsvp_mobile
+      groups:
+        - nsrsvp_firebase_ios
       vars:
-        NSRSVP_FIREBASE: 'false'
+        NSRSVP_FIREBASE: 'true'
         NSRSVP_IOS_RELEASE: 'true'
     scripts:
       - name: Prepare iOS platform

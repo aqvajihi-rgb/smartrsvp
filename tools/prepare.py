@@ -15,7 +15,18 @@ if platform=='android':
   if not any(x.get(A('name'))=='android.permission.'+perm for x in root.findall('uses-permission')):root.insert(0,ET.Element('uses-permission',{A('name'):'android.permission.'+perm}))
  for feature in ['android.hardware.camera','android.hardware.camera.autofocus']:
   if not any(x.get(A('name'))==feature for x in root.findall('uses-feature')):root.insert(0,ET.Element('uses-feature',{A('name'):feature,A('required'):'false'}))
+ for name,value in [('com.google.firebase.messaging.default_notification_icon','@drawable/nsrsvp_notification'),('com.google.firebase.messaging.default_notification_channel_id','nsrsvp_alerts')]:
+  node=next((x for x in app.findall('meta-data') if x.get(A('name'))==name),None)
+  if node is None:node=ET.SubElement(app,'meta-data',{A('name'):name})
+  node.set(A('resource') if value.startswith('@') else A('value'),value)
  tree.write(mf,encoding='unicode')
+ drawable=Path('android/app/src/main/res/drawable');drawable.mkdir(parents=True,exist_ok=True);shutil.copyfile('assets/notification-icon.png',drawable/'nsrsvp_notification.png')
+ shutil.copyfile('assets/app-icon.png',drawable/'nsrsvp_launch.png')
+ for launch in Path('android/app/src/main/res').glob('drawable*/launch_background.xml'):
+  launch.write_text('<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@android:color/white"/><item android:width="180dp" android:height="180dp" android:gravity="center" android:drawable="@drawable/nsrsvp_launch"/></layer-list>')
+ for folder in ['values-v31','values-night-v31']:
+  dest=Path('android/app/src/main/res')/folder/'styles.xml';dest.parent.mkdir(parents=True,exist_ok=True)
+  dest.write_text('<resources><style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar"><item name="android:windowSplashScreenBackground">#FFFFFF</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/nsrsvp_launch</item></style><style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar"><item name="android:windowBackground">?android:colorBackground</item></style></resources>')
  # PNG icon can be scaled using sips available on CodeMagic macOS; no dependency on third-party icon tool.
  for folder,size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
   dest=Path(f'android/app/src/main/res/mipmap-{folder}/ic_launcher.png');dest.parent.mkdir(parents=True,exist_ok=True);subprocess.run(['sips','-z',str(size),str(size),'assets/app-icon.png','--out',str(dest)],check=True,stdout=subprocess.DEVNULL)
@@ -47,6 +58,11 @@ else:
   name=item.get('filename');size=item.get('size');scale=item.get('scale','1x')
   if name and size:
    n=round(float(size.split('x')[0])*float(scale.rstrip('x')));subprocess.run(['sips','-z',str(n),str(n),'assets/app-icon.png','--out',str(icons/name)],check=True,stdout=subprocess.DEVNULL)
+ launch=Path('ios/Runner/Assets.xcassets/LaunchImage.imageset');
+ if launch.exists():
+  for item in json.loads((launch/'Contents.json').read_text())['images']:
+   if item.get('filename'):
+    n=180*int(item.get('scale','1x').rstrip('x'));subprocess.run(['sips','-z',str(n),str(n),'assets/app-icon.png','--out',str(launch/item['filename'])],check=True,stdout=subprocess.DEVNULL)
  # iOS 13 deployment floor. Flutter generates Podfile during build if not present.
  proj=Path('ios/Runner.xcodeproj/project.pbxproj');s=proj.read_text();s=re.sub(r'IPHONEOS_DEPLOYMENT_TARGET = (?:1[012](?:\.\d+)?|9\.0);','IPHONEOS_DEPLOYMENT_TARGET = 13.0;',s);proj.write_text(s)
  pod=Path('ios/Podfile');

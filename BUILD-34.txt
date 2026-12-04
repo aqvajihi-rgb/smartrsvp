@@ -1,0 +1,5 @@
+Build 34 / 1.17.0+34
+Native editor for existing WhatsApp Flow drafts and Android grouped notifications.
+Server Build 34 required for native Flow bridge and grouped delivery negotiation.
+Use existing Firebase-enabled Codemagic workflow. No change to app identity or branding assets.
+Dart/Flutter compilation and physical device acceptance testing still required.
