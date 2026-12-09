@@ -1,0 +1,4 @@
+Build 35 CI repair (app version unchanged)
+Option A: Use existing Android workflows. Define raw NSRSVP_GOOGLE_SERVICES_JSON in Codemagic group nsrsvp_firebase_android in the correct app/team. Save.
+Option B: Download the Android google-services.json for com.codepic.nsrsvp_mobile from the SAME Firebase project as the web server. Place at repository root beside codemagic.yaml, commit on selected branch. Use Smart RSVP Android APK with Firebase JSON file, or the signed APK/AAB JSON file workflow (requires existing nsrsvp_release signing setup). No Firebase variable group is needed for these two workflows. Do not upload a service account/private key. Client config is not supplied or fabricated in this ZIP.
+Both methods leave Firebase enabled. Variable takes precedence when nonempty; malformed supplied variable fails rather than silently falling back. Explicit Java 17 selection added. No changes to app features, signing identity or web/database. APK not compiled here.

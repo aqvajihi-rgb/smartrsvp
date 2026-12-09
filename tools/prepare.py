@@ -3,11 +3,20 @@ from pathlib import Path
 import argparse,os,sys,subprocess,tempfile,shutil,plistlib,json,re,xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1];os.chdir(ROOT)
 p=argparse.ArgumentParser();p.add_argument('platform',choices=['android','ios']);a=p.parse_args();platform=a.platform
+app_id='com.codepic.nsrsvp_mobile';enable=os.environ.get('NSRSVP_FIREBASE','false').lower()=='true'
+android_firebase=None
+if platform=='android' and enable:
+ from firebase_android_config import load_android_config
+ try:
+  android_firebase, config_source=load_android_config(ROOT,os.environ,app_id)
+ except ValueError as e:
+  sys.exit('Firebase Android configuration error: '+str(e))
+ print('Firebase Android client configuration validated ('+config_source+').')
 if not Path(platform).exists():
  with tempfile.TemporaryDirectory() as td:
   project=Path(td)/'nsrsvp_mobile';subprocess.run(['flutter','create','--no-pub','--platforms='+platform,'--org','com.codepic','--project-name','nsrsvp_mobile',str(project)],check=True);shutil.copytree(project/platform,platform)
 # CodeMagic receives only public Firebase client config through secured env var; never service account key.
-app_id='com.codepic.nsrsvp_mobile';enable=os.environ.get('NSRSVP_FIREBASE','false').lower()=='true'
+
 if platform=='android':
  ns='http://schemas.android.com/apk/res/android';ET.register_namespace('android',ns);A=lambda x:'{'+ns+'}'+x
  mf=Path('android/app/src/main/AndroidManifest.xml');tree=ET.parse(mf);root=tree.getroot();app=root.find('application');app.set(A('label'),'Smart RSVP');app.set(A('allowBackup'),'false');app.set(A('usesCleartextTraffic'),'false')
@@ -45,7 +54,7 @@ if platform=='android':
   assert 'signingConfig = signingConfigs.getByName("release")' in s
   s+='\ngradle.taskGraph.whenReady { if (allTasks.any { it.project == project && it.name.contains("Release", ignoreCase = true) }) { require(listOf("CM_KEYSTORE_PATH", "CM_KEYSTORE_PASSWORD", "CM_KEY_ALIAS", "CM_KEY_PASSWORD").all { !System.getenv(it).isNullOrBlank() }) { "Release signing credentials required" } } }\n'
  if enable:
-  cfg=json.loads(os.environ['NSRSVP_GOOGLE_SERVICES_JSON']);assert 'private_key' not in cfg and cfg.get('project_info') and any(x.get('client_info',{}).get('android_client_info',{}).get('package_name')==app_id for x in cfg.get('client',[])), 'Firebase Android client package mismatch'
+  cfg=android_firebase
   Path('android/app/google-services.json').write_text(json.dumps(cfg));settings=Path('android/settings.gradle.kts');ss=settings.read_text();
   if 'com.google.gms.google-services' not in ss:ss=ss.replace('plugins {','plugins {\n    id("com.google.gms.google-services") version "4.4.2" apply false',1);settings.write_text(ss)
   if 'com.google.gms.google-services' not in s:s=s.replace('plugins {','plugins {\n    id("com.google.gms.google-services")',1)
