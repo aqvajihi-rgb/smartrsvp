@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "793204424734",
+    "project_id": "smart-rsvp-42b59",
+    "storage_bucket": "smart-rsvp-42b59.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:793204424734:android:5848108a3807843a07ee0f",
+        "android_client_info": {
+          "package_name": "com.codepic.nsrsvp_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCO6jn-9I5-l1s0iyH3LC71wggAL3n-dTU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:793204424734:android:318552e4cb32d31207ee0f",
+        "android_client_info": {
+          "package_name": "com.smartrsvp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCO6jn-9I5-l1s0iyH3LC71wggAL3n-dTU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:793204424734:android:2ae69bf922139aed07ee0f",
+        "android_client_info": {
+          "package_name": "com.smartrsvp1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCO6jn-9I5-l1s0iyH3LC71wggAL3n-dTU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
