@@ -1,11 +1,11 @@
-# Smart RSVP unified Android/iOS app — build 34
+# Smart RSVP unified Android/iOS app — build 35
 
-This Flutter project is the native shell for the **updated Laravel project**, not a new backend or a second set of business screens. Default HTTPS base URL: `https://mysmartsolution.co.in/webs/nsrsvp/`. Update `lib/policy.dart` if deployment changes. App ID/bundle ID: `com.codepic.nsrsvp_mobile`. App version: 1.17.0+34. Native UI includes phone contact selection, QR scanner and secure download/share. WebView uses the existing Laravel session/CSRF, roles, tenant scope and mobile installation/version controls. The server UI remains online-only.
+This Flutter project is the native shell for the **updated Laravel project**, not a new backend or a second set of business screens. Default HTTPS base URL: `https://mysmartsolution.co.in/webs/nsrsvp/`. Update `lib/policy.dart` if deployment changes. App ID/bundle ID: `com.codepic.nsrsvp_mobile`. App version: 1.17.0+35. Native UI includes phone contact selection, QR scanner and secure download/share. WebView uses the existing Laravel session/CSRF, roles, tenant scope and mobile installation/version controls. The server UI remains online-only.
 
 ## First APK
-1. Deploy the matching Laravel update package first, clear cache using the existing web Version & Project Tools, verify login in a mobile browser. Confirm minimum supported Android/iOS build is not above 34.
+1. Deploy the matching Laravel update package first, clear cache using the existing web Version & Project Tools, verify login in a mobile browser. Confirm minimum supported Android/iOS build is not above 35.
 2. Create a fresh private GitHub repository (or a new branch with the old Flutter files removed), extract this ZIP and upload its contents at repository root. `pubspec.yaml` and `codemagic.yaml` must be at root. Do not upload the Laravel ZIP, database dump or Firebase service account to GitHub.
-3. In Codemagic add the repository as a Flutter application and use YAML workflows. Select `Smart RSVP Android Debug APK`. Flutter 3.29.3, Java 17, Android compile/target SDK 35. CI creates Android only in a temporary Flutter scaffold, installs dependencies, runs analyzer with errors fatal, runs tests, builds debug APK. Download `build/app/outputs/flutter-apk/app-debug.apk` from artifacts and install for testing. A debug APK is not a production distribution build.
+3. In Codemagic add the repository as a Flutter application and use YAML workflows. Select `Smart RSVP Android Debug APK`. Flutter 3.38.5, Java 17, Android compile/target SDK 36. CI creates Android only in a temporary Flutter scaffold, installs dependencies, runs analyzer with errors fatal, runs tests, builds debug APK. Download `build/app/outputs/flutter-apk/app-debug.apk` from artifacts and install for testing. A debug APK is not a production distribution build.
 4. To replace an already installed app the APK must have the same signing key; a debug signature generally cannot upgrade a previously signed release. Uninstall only after backing up any needed local data.
 
 ## Firebase notifications
@@ -26,3 +26,6 @@ This Flutter project is the native shell for the **updated Laravel project**, no
 
 ## Build 34 additions
 Android grouped FCM data-only notification handler for new registrations; expandable notification groups with one summary and privacy-safe child messages. iOS retains APNs thread grouping. In WhatsApp Flows, open a design, then use Open native Flutter Flow editor. Native visual editing includes screens, components, basic properties, answer mapping, advanced JSON, validation, upload, preview and publish. The web list and advanced provider administration remain available through the shell. These changes need Codemagic analyzer and device tests.
+
+## Build 35
+Animated launcher/loading overlay, contact-picker disclosure and explicit bridge, compact web topbar and account menu. Mobile-only continuation grant is HTTPS, encrypted cookie, installation-bound and expires after 90 days; revoked accounts/installations and replacement login cannot resume. Browser session policy unchanged. Play release still requires actual erasure operations, published legal documents and resolution of digital subscription payment policy; this is not a certified Play-ready AAB. See separate guides.

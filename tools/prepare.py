@@ -30,7 +30,7 @@ if platform=='android':
  # PNG icon can be scaled using sips available on CodeMagic macOS; no dependency on third-party icon tool.
  for folder,size in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144),('xxxhdpi',192)]:
   dest=Path(f'android/app/src/main/res/mipmap-{folder}/ic_launcher.png');dest.parent.mkdir(parents=True,exist_ok=True);subprocess.run(['sips','-z',str(size),str(size),'assets/app-icon.png','--out',str(dest)],check=True,stdout=subprocess.DEVNULL)
- g=Path('android/app/build.gradle.kts');s=g.read_text();s=s.replace('minSdk = flutter.minSdkVersion','minSdk = 23');s=s.replace('compileSdk = flutter.compileSdkVersion','compileSdk = 35');s=s.replace('targetSdk = flutter.targetSdkVersion','targetSdk = 35')
+ g=Path('android/app/build.gradle.kts');s=g.read_text();s=re.sub(r'\bminSdk\s*=\s*(?:flutter\.minSdkVersion|\d+)', 'minSdk = 24', s);s=re.sub(r'\bcompileSdk\s*=\s*(?:flutter\.compileSdkVersion|\d+)', 'compileSdk = 36', s);s=re.sub(r'\btargetSdk\s*=\s*(?:flutter\.targetSdkVersion|\d+)', 'targetSdk = 36', s)
  if 'isCoreLibraryDesugaringEnabled' not in s:s=s.replace('compileOptions {','compileOptions {\n        isCoreLibraryDesugaringEnabled = true',1);s+='\ndependencies { coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4") }\n'
  # Prevent production using debug signing. Codemagic Android release workflow supplies CM_* from secured keystore integration.
  if 'NSRSVP_RELEASE_SIGNING' not in s:
@@ -49,6 +49,7 @@ if platform=='android':
   Path('android/app/google-services.json').write_text(json.dumps(cfg));settings=Path('android/settings.gradle.kts');ss=settings.read_text();
   if 'com.google.gms.google-services' not in ss:ss=ss.replace('plugins {','plugins {\n    id("com.google.gms.google-services") version "4.4.2" apply false',1);settings.write_text(ss)
   if 'com.google.gms.google-services' not in s:s=s.replace('plugins {','plugins {\n    id("com.google.gms.google-services")',1)
+ assert 'compileSdk = 36' in s and 'targetSdk = 36' in s, 'API 36 required for Play release'
  g.write_text(s)
 else:
  info=Path('ios/Runner/Info.plist');d=plistlib.loads(info.read_bytes());d.update({'CFBundleDisplayName':'Smart RSVP','NSContactsUsageDescription':'Select phone contacts to import into your RSVP account.','NSCameraUsageDescription':'Scan guest QR passes and capture invitation media.','NSPhotoLibraryUsageDescription':'Select invitation photos and media.','NSMicrophoneUsageDescription':'Record audio when you explicitly capture an invitation video.'});info.write_bytes(plistlib.dumps(d))
