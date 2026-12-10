@@ -77,7 +77,7 @@ workflows:
       flutter: 3.38.5
       java: 17
       android_signing:
-      - smartrsvp
+      - smartrsvp_v2
       groups:
       - nsrsvp_firebase_android
       vars:
