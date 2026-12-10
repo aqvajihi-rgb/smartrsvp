@@ -224,7 +224,7 @@ workflows:
       flutter: 3.38.5
       java: 17
       android_signing:
-      - nsrsvp_release
+      - smartrsvp_v2
       vars:
         NSRSVP_FIREBASE: 'true'
     scripts:
