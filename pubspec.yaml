@@ -1,11 +1,7 @@
 name: nsrsvp_mobile
-description: Smart RSVP unified mobile shell
-publish_to: none
-<<<<<<< HEAD
-version: 1.17.1+42
-=======
-version: 1.17.0+41
->>>>>>> 581f3f63024f0cfb66ca6ee4f622762187ecb2a6
+description: "Smart RSVP unified mobile shell"
+publish_to: "none"
+version: "1.17.1+42"
 environment:
   sdk: '>=3.7.0 <4.0.0'
 dependencies:
